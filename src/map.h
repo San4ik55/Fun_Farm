@@ -2,6 +2,7 @@
 #define MAP_H
 
 #include "player.h"
+#include "entity.h"
 
 typedef struct Entity Entity; 
 

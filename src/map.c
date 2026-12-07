@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include "map.h"
+#include "entity.h"
 
 void generateMap(GameMap *game, int width, int height) {
     game->width = width;
@@ -55,15 +56,6 @@ void fillMap(GameMap *game, Player *player) {
         if (game->map[cy][cx] == '.') {
             game->map[cy][cx] = 'O';
             cave_placed = 1;
-        }
-    }
-
-    for (int y = 1; y < game->height - 1; y++) {
-        for (int x = 1; x < game->width - 1; x++) {
-            if (game->map[y][x] != '.') continue;
-            int chance = rand() % 100;
-            if (chance < 15) game->map[y][x] = 'T';
-            else if (chance < 30) game->map[y][x] = 'R';
         }
     }
 }
@@ -128,7 +120,20 @@ void movePlayer(GameMap *game, Player *player, Direction dir, int *current_day, 
     if (new_x < 0 || new_x >= game->width || new_y < 0 || new_y >= game->height) return;
     
     char target = game->map[new_y][new_x];
-    if (target == '#' || target == 'T' || target == 'R') return;
+    if (target == '#') return;
+
+    Entity *target_entity = NULL;
+    for (int i = 0; i < game->entity_count; i++) {
+        if (game->entities[i].is_alive && game->entities[i].x == new_x && game->entities[i].y == new_y) {
+            target_entity = &game->entities[i];
+            break;
+        }
+    }
+    
+    if (target_entity != NULL) {
+        interactWithEntity(player, target_entity, game);
+        return;
+    }
 
     player->stamina -= 1;
 
@@ -159,6 +164,12 @@ void movePlayer(GameMap *game, Player *player, Direction dir, int *current_day, 
         generateMap(game, w, h);
         game->is_cave = 0;
         fillMap(game, player);
+
+        freeEntities(game->entities);
+        int ent_count = 0;
+        game->entities = generateEntities(game, player, &ent_count);
+        game->entity_count = ent_count;
+
         game->distance++;
         (*current_hour)++;
         if (*current_hour >= 24) {

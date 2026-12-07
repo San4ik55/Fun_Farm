@@ -1,6 +1,7 @@
 #ifndef ENTITY_H
 #define ENTITY_H
 
+#include "player.h"
 struct GameMap;
 struct Player;
 
@@ -22,5 +23,5 @@ typedef struct Entity {
 
 Entity* generateEntities(struct GameMap *game, struct Player *player, int *out_count);
 void freeEntities(Entity *entities);
-
+void interactWithEntity(Player *player, Entity *entity, struct GameMap *game);
 #endif
