@@ -12,13 +12,14 @@ Player* createPlayer() {
         printf("Ошибка выделения памяти под игрока!\n");
         return NULL;
     }
-
+    p->attack = BASE_ATTACK;
+    p->defense = BASE_DEFENSE;
     p->hp = 100;
     p->max_hp = 100;
     p->stamina = 100;
     p->max_stamina = 100;
-    p->hunger = 100;
-    p->max_hunger = 100;
+    p->hunger = 25;
+    p->max_hunger = 25;
     p->gold = 0;
     p->x = 0;
     p->y = 0;
@@ -120,7 +121,7 @@ void work(int *day, int *hour, Player *player, int hoursWorked) {
         return;
     }
 
-    if (*hour + hoursWorked >= 26) {
+    if (*hour + hoursWorked >= 25) {
         printf("Уже поздно! Фермер должен спать. Идите отдыхать.\n");
         return;
     }

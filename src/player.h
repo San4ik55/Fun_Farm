@@ -10,6 +10,8 @@
 #define HOURS_IN_DAY 24
 #define MAX_WORK_HOURS 16
 #define GOLD_BASE_MULT 10
+#define BASE_ATTACK 5
+#define BASE_DEFENSE 2
 
 #define ITEM_EMPTY 0
 #define ITEM_WOOD 1
@@ -39,8 +41,10 @@ typedef struct {
     int stamina_restore;
 } Food;
 
-typedef struct {
+typedef struct Player {
     char name[MAX_NAME_LEN];
+    int attack;
+    int defense;
     int hp;     
     int max_hp;   
     int stamina;
@@ -67,4 +71,4 @@ void sleepTime(int *day, int *hour, Player *player);
 extern Food food_catalog[MAX_ITEMS];
 void initFoodCatalog();
 
-#endif 
+#endif

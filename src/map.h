@@ -3,7 +3,9 @@
 
 #include "player.h"
 
-typedef struct {
+typedef struct Entity Entity; 
+
+typedef struct GameMap {
     char **map;
     int width;
     int height;
@@ -12,6 +14,9 @@ typedef struct {
     int is_cave;
     int distance;
     int steps_count;
+    
+    Entity *entities;
+    int entity_count;
 } GameMap;
 
 void generateMap(GameMap *game, int width, int height);

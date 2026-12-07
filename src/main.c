@@ -6,6 +6,7 @@
 #include "player.h"
 #include "map.h"
 #include "utils.h"
+#include "entity.h"
 
 int main() {
     SetConsoleOutputCP(65001);
@@ -172,6 +173,9 @@ int main() {
                 int h = 8 + rand() % 23;
                 generateMap(&game, w, h);
                 fillMap(&game, player);
+                int ent_count = 0;
+                game.entities = generateEntities(&game, player, &ent_count);
+                game.entity_count = ent_count;
 
                 int running = 1;
                 int first_move = 1;
@@ -289,7 +293,7 @@ int main() {
                     }
                     first_move = 0;
                 }
-
+                freeEntities(game.entities);
                 freeMap(&game);
                 break;
             
