@@ -94,6 +94,13 @@ void generateCave(GameMap *game, Player *player) {
             if (rand() % 100 < 15) game->map[y][x] = 'R';
         }
     }
+    freeEntities(game->entities);
+    game->entities = NULL;
+    game->entity_count = 0;
+    
+    int ent_count = 0;
+    game->entities = generateEntities(game, player, &ent_count);
+    game->entity_count = ent_count;
 }
 
 void printMap(const GameMap *game) {
@@ -166,6 +173,9 @@ void movePlayer(GameMap *game, Player *player, Direction dir, int *current_day, 
         fillMap(game, player);
 
         freeEntities(game->entities);
+        game->entities = NULL;
+        game->entity_count = 0;
+        
         int ent_count = 0;
         game->entities = generateEntities(game, player, &ent_count);
         game->entity_count = ent_count;

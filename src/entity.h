@@ -7,8 +7,10 @@ struct Player;
 
 typedef enum {
     ENT_TREE,
+    ENT_ROCK,
     ENT_BERRY,
-    ENT_MONSTER
+    ENT_MONSTER,
+    ENT_BOSS
 } EntityType;
 
 typedef struct Entity {
@@ -17,6 +19,7 @@ typedef struct Entity {
     int x, y;
     int hp, max_hp;
     int attack;
+    int defence;
     int drop_item_id;
     int is_alive;
 } Entity;
@@ -24,4 +27,5 @@ typedef struct Entity {
 Entity* generateEntities(struct GameMap *game, struct Player *player, int *out_count);
 void freeEntities(Entity *entities);
 void interactWithEntity(Player *player, Entity *entity, struct GameMap *game);
+void updateEntities(struct GameMap *game, Player *player);
 #endif

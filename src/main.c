@@ -166,6 +166,8 @@ int main() {
 
                 GameMap game;
                 game.map = NULL;
+                game.entities = NULL;
+                game.entity_count = 0;
                 game.is_cave = 0;
                 game.distance = 0;
                 game.steps_count = 0;
@@ -179,7 +181,7 @@ int main() {
 
                 int running = 1;
                 int first_move = 1;
-
+                char last_event[128] = "Вы вошли в лес.";
                 while (running) {
                     system("cls");
                     
@@ -194,6 +196,7 @@ int main() {
                     if (first_move) printf("Размер карты: %dx%d\n", w, h);
 
                     printMap(&game);
+                    printf("\n[Событие] %s\n", last_event);
                     printf("\nУправление: W/A/S/D, Q-выход у костра, E-Сьесть припасы.\nВаш ход: ");
 
                     char input_char;
@@ -271,6 +274,7 @@ int main() {
                     
                         } else if (dir != DIR_NONE) {
                         movePlayer(&game, player, dir, &current_day, &current_hour);
+                        updateEntities(&game, player);
                         
                         
                         if (player->stamina <= 0) {
@@ -278,6 +282,15 @@ int main() {
                             printf("Спасатели доставили вас домой, забрав половину золота.\n");
                             player->gold /= 2; 
                             player->stamina = 0;
+                            printf(">>>Enter>>> чтобы продолжить");
+                            getchar(); getchar();
+                            running = 0;
+                        }
+                        else if (player->hp <= 0) {
+                            printf("\nВы погибли!\n");
+                            printf("Спасатели доставили вас домой, забрав половину золота.\n");
+                            player->gold /= 2;
+                            player->hp = 1;
                             printf(">>>Enter>>> чтобы продолжить");
                             getchar(); getchar();
                             running = 0;
@@ -294,6 +307,7 @@ int main() {
                     first_move = 0;
                 }
                 freeEntities(game.entities);
+                game.entities = NULL;
                 freeMap(&game);
                 break;
             
