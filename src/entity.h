@@ -19,13 +19,13 @@ typedef struct Entity {
     int x, y;
     int hp, max_hp;
     int attack;
-    int defence;
+    int defense;
     int drop_item_id;
     int is_alive;
 } Entity;
 
 Entity* generateEntities(struct GameMap *game, struct Player *player, int *out_count);
 void freeEntities(Entity *entities);
-void interactWithEntity(Player *player, Entity *entity, struct GameMap *game);
-void updateEntities(struct GameMap *game, Player *player);
+void interactWithEntity(Player *player, Entity *entity, struct GameMap *game, char *last_event);
+void updateEntities(struct GameMap *game, Player *player, char *last_event);
 #endif

@@ -25,6 +25,6 @@ void fillMap(GameMap *game, Player *player);
 void generateCave(GameMap *game, Player *player);
 void freeMap(GameMap *game);
 void printMap(const GameMap *game);
-void movePlayer(GameMap *game, Player *player, Direction dir, int *current_day, int *current_hour);
+void movePlayer(GameMap *game, Player *player, Direction dir, int *current_day, int *current_hour, char *last_event);
 
 #endif

@@ -39,6 +39,7 @@ typedef struct {
     char name[32];
     int hunger_restore;
     int stamina_restore;
+    int hp_restore;
 } Food;
 
 typedef struct Player {
@@ -54,6 +55,8 @@ typedef struct Player {
     int gold; 
     int x, y;
     int inventory[INV_SIZE];
+    int resources_gathered;
+    int monsters_killed;
 } Player;
  
 

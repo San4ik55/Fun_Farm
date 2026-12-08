@@ -163,10 +163,12 @@ void sleepTime(int *day, int *hour, Player *player) {
 
 void initFoodCatalog() {
     strcpy(food_catalog[10].name, "Ягоды");
-    food_catalog[10].hunger_restore = 15;
+    food_catalog[10].hunger_restore = 10;
     food_catalog[10].stamina_restore = 5;
+    food_catalog[10].hp_restore = 30;
 
     strcpy(food_catalog[11].name, "Мясо");
     food_catalog[11].hunger_restore = 70;
     food_catalog[11].stamina_restore = 30;
+    food_catalog[11].hp_restore = 5;
 }

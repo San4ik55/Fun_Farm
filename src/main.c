@@ -144,7 +144,7 @@ int main() {
 
             case 9:
                 if (player == NULL) { printf("Сначала создайте персонажа!\n"); break; }
-                writeDiary(player->name, current_day, current_hour, player, item_names);
+                writeDiary(player->name, current_day, current_hour, -1, player, item_names);
                 break;
 
             case 10:
@@ -181,7 +181,9 @@ int main() {
 
                 int running = 1;
                 int first_move = 1;
-                char last_event[128] = "Вы вошли в лес.";
+                player->resources_gathered = 0;
+                player->monsters_killed = 0;
+                char last_event[256] = "Вы вошли в лес.";
                 while (running) {
                     system("cls");
                     
@@ -234,12 +236,13 @@ int main() {
                         for (int i = 0; i < food_count; i++) {
                             int slot = food_slots[i];
                             int item_id = player->inventory[slot];
-                            printf("[%d] %s (Слот %d) - Сытость +%d, Выносливость +%d\n", 
+                            printf("[%d] %s (Слот %d) - Сытость +%d, Выносливость +%d, ХП +%d\n", 
                                    i + 1, 
                                    food_catalog[item_id].name, 
                                    slot,
                                    food_catalog[item_id].hunger_restore,
-                                   food_catalog[item_id].stamina_restore);
+                                   food_catalog[item_id].stamina_restore,
+                                   food_catalog[item_id].hp_restore);
                         }
                         
                         int choice = safeInputIntRange("Ваш выбор: ", 0, food_count);
@@ -253,6 +256,9 @@ int main() {
 
                             player->stamina += food_catalog[item_id].stamina_restore;
                             if (player->stamina > player->max_stamina) player->stamina = player->max_stamina;
+
+                            player->hp += food_catalog[item_id].hp_restore;
+                            if (player->hp > player->max_hp) player->hp = player->max_hp; 
 
                             printf("\nВы съели %s!\n", food_catalog[item_id].name);
                             player->inventory[chosen_slot] = ITEM_EMPTY;
@@ -273,9 +279,9 @@ int main() {
                         }
                     
                         } else if (dir != DIR_NONE) {
-                        movePlayer(&game, player, dir, &current_day, &current_hour);
-                        updateEntities(&game, player);
-                        
+                        last_event[0] = '\0';
+                        movePlayer(&game, player, dir, &current_day, &current_hour, last_event);
+                        updateEntities(&game, player, last_event);
                         
                         if (player->stamina <= 0) {
                             printf("\nВы выбились из сил и упали без сознания!\n");
@@ -306,6 +312,7 @@ int main() {
                     }
                     first_move = 0;
                 }
+                writeDiary(player->name, current_day, current_hour, game.distance, player, item_names);
                 freeEntities(game.entities);
                 game.entities = NULL;
                 freeMap(&game);

@@ -67,6 +67,10 @@ void generateCave(GameMap *game, Player *player) {
     generateMap(game, w, h);
     game->is_cave = 1;
 
+    freeEntities(game->entities); 
+    game->entities = NULL;
+    game->entity_count = 0;
+
     for (int y = 0; y < h; y++) {
         for (int x = 0; x < w; x++) {
             if (y == 0 || y == h - 1 || x == 0 || x == w - 1) game->map[y][x] = '#';
@@ -112,7 +116,7 @@ void printMap(const GameMap *game) {
     }
 }
 
-void movePlayer(GameMap *game, Player *player, Direction dir, int *current_day, int *current_hour) {
+void movePlayer(GameMap *game, Player *player, Direction dir, int *current_day, int *current_hour, char *last_event) {
     int new_x = player->x;
     int new_y = player->y;
 
@@ -138,7 +142,7 @@ void movePlayer(GameMap *game, Player *player, Direction dir, int *current_day, 
     }
     
     if (target_entity != NULL) {
-        interactWithEntity(player, target_entity, game);
+        interactWithEntity(player, target_entity, game, last_event);
         return;
     }
 

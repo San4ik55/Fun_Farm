@@ -72,37 +72,51 @@ void loadItemNames(char item_names[MAX_ITEMS][MAX_ITEM_NAME_LEN]) {
     fclose(file);
 }
 
-void writeDiary(const char *farmer_name, int day, int hour, const Player *player, char item_names[MAX_ITEMS][MAX_ITEM_NAME_LEN]) {
+void writeDiary(const char *farmer_name, int day, int hour, int floor, const Player *player, char item_names[MAX_ITEMS][MAX_ITEM_NAME_LEN]) {
     FILE *file = fopen("diary.txt", "a");
     if (file == NULL) {
         printf("Ошибка: не удалось открыть diary.txt для записи!\n");
         return;
     }
 
-    printf("\n--- Запись в дневник ---\n");
-    printf("Фермер: %s\n", farmer_name);
-    printf("Время: День %d, %02d:00\n", day, hour);
-    printf("Рюкзак: ");
-    
-    for (int i = 0; i < INV_SIZE; i++) {
-        if (player->inventory[i] != ITEM_EMPTY) {
-            printf("%s ", item_names[player->inventory[i]]);
+    if (floor >= 0) {
+        printf("\n--- Отчет о походе ---\n");
+        printf("День %d, Этаж %d\n", day, floor + 1);
+        printf("Добыто ресурсов: %d\n", player->resources_gathered);
+        printf("Побеждено монстров: %d\n", player->monsters_killed);
+        
+        fprintf(file, "\n=== ОТЧЕТ О ПОХОДЕ ===\n");
+        fprintf(file, "Фермер: %s\n", farmer_name);
+        fprintf(file, "День %d, Этаж %d\n", day, floor + 1);
+        fprintf(file, "Добыто ресурсов: %d\n", player->resources_gathered);
+        fprintf(file, "Побеждено монстров: %d\n", player->monsters_killed);
+        fprintf(file, "Золото: %d\n", player->gold);
+        fprintf(file, "======================\n\n");
+    } else {
+        printf("\n--- Запись в дневник ---\n");
+        printf("Фермер: %s\n", farmer_name);
+        printf("Время: День %d, %02d:00\n", day, hour);
+        printf("Рюкзак: ");
+        
+        for (int i = 0; i < INV_SIZE; i++) {
+            if (player->inventory[i] != ITEM_EMPTY) {
+                printf("%s ", item_names[player->inventory[i]]);
+            }
         }
-    }
-    printf("\n");
+        printf("\n");
 
-    fprintf(file, "=== День %d, %02d:00 ===\n", day, hour);
-    fprintf(file, "Фермер: %s\n", farmer_name);
-    fprintf(file, "Рюкзак: ");
-    for (int i = 0; i < INV_SIZE; i++) {
-        if (player->inventory[i] != ITEM_EMPTY) {
-            fprintf(file, "%s ", item_names[player->inventory[i]]);
+        fprintf(file, "=== День %d, %02d:00 ===\n", day, hour);
+        fprintf(file, "Фермер: %s\n", farmer_name);
+        fprintf(file, "Рюкзак: ");
+        for (int i = 0; i < INV_SIZE; i++) {
+            if (player->inventory[i] != ITEM_EMPTY) {
+                fprintf(file, "%s ", item_names[player->inventory[i]]);
+            }
         }
+        fprintf(file, "\n\n");
     }
-    fprintf(file, "\n\n");
 
     fclose(file);
-    printf("Запись успешно добавлена в дневник\n");
 }
 
 void evaluateInventory(const Player *player, char item_names[MAX_ITEMS][MAX_ITEM_NAME_LEN]) {

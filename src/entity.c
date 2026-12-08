@@ -3,6 +3,18 @@
 #include "entity.h"
 #include "map.h" 
 #include "player.h"
+#include <string.h>
+
+const char* getEntityName(EntityType type) {
+    switch(type) {
+        case ENT_TREE: return "Дерево";
+        case ENT_BERRY: return "Куст с ягодами";
+        case ENT_ROCK: return "Камень";
+        case ENT_MONSTER: return "Волк";
+        case ENT_BOSS: return "Леший";
+        default: return "Неизвестно";
+    }
+}
 
 Entity* generateEntities(struct GameMap *game, struct Player *player, int *out_count) {
     int area = game->width * game->height;
@@ -41,7 +53,7 @@ Entity* generateEntities(struct GameMap *game, struct Player *player, int *out_c
         boss.hp = 5 + (game->distance * 10);
         boss.max_hp = boss.hp;
         boss.attack = (3 + game->distance) * 3;
-        boss.defence = 0;
+        boss.defense = 0;
         boss.is_alive = 1;
         
         entities[placed] = boss;
@@ -90,7 +102,7 @@ Entity* generateEntities(struct GameMap *game, struct Player *player, int *out_c
                 e.hp = 10 + (game->distance);
                 e.max_hp = e.hp;
                 e.attack = 3 + game->distance;
-                e.defence = 0 + game->distance;
+                e.defense = 0 + game->distance;
                 e.drop_item_id = ITEM_MEAT;
             }
         } 
@@ -111,18 +123,17 @@ void freeEntities(Entity *entities) {
     }
 }
 
-void interactWithEntity(Player *player, Entity *entity, struct GameMap *game) {
+void interactWithEntity(Player *player, Entity *entity, struct GameMap *game, char *last_event) {
     player->stamina -= 2;
     if (player->stamina < 0) player->stamina = 0;
 
     if (entity->type == ENT_TREE || entity->type == ENT_BERRY || entity->type == ENT_ROCK) {
         entity->hp -= player->attack;
-        printf("\nВы ударили %c! (Осталось прочности: %d/%d)\n", entity->symbol, entity->hp, entity->max_hp);
         
         if (entity->hp <= 0) {
             entity->is_alive = 0;
-            game->map[entity->y][entity->x] = '.'; 
-            printf("Вы добыли ресурс!\n");
+            game->map[entity->y][entity->x] = '.';
+            player->resources_gathered++;
             
             int slot = -1;
             for (int i = 0; i < INV_SIZE; i++) {
@@ -130,92 +141,79 @@ void interactWithEntity(Player *player, Entity *entity, struct GameMap *game) {
             }
             if (slot != -1) {
                 player->inventory[slot] = entity->drop_item_id;
-                printf("Предмет добавлен в инвентарь.\n");
+                sprintf(last_event, "Вы добыли %s и положили в рюкзак!", getEntityName(entity->type));
             } else {
-                printf("Рюкзак полон!\n");
+                sprintf(last_event, "Вы добыли %s, но РЮКЗАК ПОЛОН!", getEntityName(entity->type));
             }
+        } else {
+            sprintf(last_event, "Вы ударили %s. Осталось: %d/%d", getEntityName(entity->type), entity->hp, entity->max_hp);
         }
     }
     else if (entity->type == ENT_MONSTER || entity->type == ENT_BOSS) {
-        int player_damage = player->attack - (entity->defence / 2);
+        int player_damage = player->attack - (entity->defense / 2);
         if (player_damage < 1) player_damage = 1;
         entity->hp -= player_damage;
-        
-        printf("\nВы ударили монстра на %d урона! (HP монстра: %d/%d)\n", player_damage, entity->hp, entity->max_hp);
         
         if (entity->hp <= 0) {
             entity->is_alive = 0;
             game->map[entity->y][entity->x] = '.';
-
+            player->monsters_killed++;
+            
             if (entity->type == ENT_BOSS) {
-                printf("\n!!! ВЫ ПОБЕДИЛИ БОССА !!!\n");
-                printf("Решетка на выходе открыта. Вы получаете 500 золота!\n");
-                player->gold += 500;
-
+                player->gold += 100;
+                sprintf(last_event, "ВЫ ПОБЕДИЛИ БОССА! +100 золота, пещера открыта!");
+                
                 for (int y = 0; y < game->height; y++) {
                     for (int x = 0; x < game->width; x++) {
-                        if (game->map[y][x] == 'X') {
-                            game->map[y][x] = 'O';
-                        }
+                        if (game->map[y][x] == 'X') game->map[y][x] = 'O';
                     }
                 }
             } else {
-            printf("Вы победили монстра!\n");
+                sprintf(last_event, "Вы победили монстра!");
             }
+            
             int slot = -1;
             for (int i = 0; i < INV_SIZE; i++) {
                 if (player->inventory[i] == ITEM_EMPTY) { slot = i; break; }
             }
             if (slot != -1) {
                 player->inventory[slot] = entity->drop_item_id;
-                printf("Вы получили трофей.\n");
             }
         } else {
-            int monster_damage = entity->attack - (player->defense / 2);
-            if (monster_damage < 1) monster_damage = 1;
-            player->hp -= monster_damage;
-            printf("Монстр ударил вас на %d урона! (Ваше HP: %d/%d)\n", monster_damage, player->hp, player->max_hp);
+            sprintf(last_event, "Вы ударили %s на %d урона (HP: %d/%d)",getEntityName(entity->type), player_damage, entity->hp, entity->max_hp);
         }
     }
 }
-void updateEntities(struct GameMap *game, Player *player) {
+void updateEntities(struct GameMap *game, Player *player, char *last_event) {
     for (int i = 0; i < game->entity_count; i++) {
         Entity *e = &game->entities[i];
-
         if (!e->is_alive) continue;
 
-        switch (e->type) {
-            case ENT_TREE:
-            case ENT_BERRY:
-                break; 
+        if (e->type == ENT_MONSTER || e->type == ENT_BOSS) {
+            int dx = abs(e->x - player->x);
+            int dy = abs(e->y - player->y);
+            
+            if ((dx == 1 && dy == 0) || (dx == 0 && dy == 1)) {
+                int dmg = e->attack - (player->defense / 2);
+                if (dmg < 1) dmg = 1;
+                player->hp -= dmg;
 
-            case ENT_MONSTER:
+                char temp[64];
+                sprintf(temp, " [%s ударил вас на %d!]", getEntityName(e->type), dmg);
+                strcat(last_event, temp);
+            } else {
                 int dir = rand() % 4;
-                int nx = e->x;
-                int ny = e->y;
-
-                if (dir == 0) ny--;
-                else if (dir == 1) ny++;
-                else if (dir == 2) nx--;
-                else if (dir == 3) nx++;
+                int nx = e->x, ny = e->y;
+                if (dir == 0) ny--; else if (dir == 1) ny++; else if (dir == 2) nx--; else if (dir == 3) nx++;
 
                 if (nx > 0 && nx < game->width - 1 && ny > 0 && ny < game->height - 1) {
-
-                    if (nx == player->x && ny == player->y) {
-                        int dmg = e->attack - (player->defense / 2);
-                        if (dmg < 1) dmg = 1;
-                        player->hp -= dmg;
-                        printf("\n[!] Монстр напал на вас! Вы потеряли %d HP.\n", dmg);
-                    }
-
-                    else if (game->map[ny][nx] == '.') {
+                    if (game->map[ny][nx] == '.') {
                         game->map[e->y][e->x] = '.';
-                        e->x = nx;
-                        e->y = ny;
-                        game->map[e->y][e->x] = 'M';
+                        e->x = nx; e->y = ny;
+                        game->map[e->y][e->x] = e->symbol;
                     }
                 }
-                break;
+            }
         }
     }
 }
